@@ -1,0 +1,119 @@
+
+==============================================================================
+ MINI-COURIER PLANNER
+==============================================================================
+Parcels file : data\small_parcels.csv  (12 parcels)
+Graph file   : data\small_edges.csv
+Depot=D  van capacity=40 kg  speed=30.0 km/h  vans=1  window=all  2-opt=on
+Graph: 9 nodes, 15 edges (adjacency list)
+      D -> C1(4), C2(6), C3(3), C6(12)
+     C1 -> D(4), C2(3), C4(5)
+     C2 -> D(6), C1(3), C3(5), C5(4)
+     C3 -> D(3), C2(5), C6(7)
+     C6 -> D(12), C3(7), C7(4), C8(3)
+     C4 -> C1(5), C5(2), C7(8)
+     C5 -> C2(4), C4(2), C7(6)
+     C7 -> C4(8), C5(6), C6(4), C8(5)
+     C8 -> C6(3), C7(5)
+
+==============================================================================
+ PHASE 2a - PARCEL PRIORITISATION (merge sort: deadline asc, priority desc)
+==============================================================================
+  # parcel  dest     kg  prio  deadline  value
+  1 P12     C4        2     5        2h     72
+  2 P01     C1        8     5        2h     72
+  3 P03     C5        5     4        3h     61
+  4 P05     C8        7     5        4h     70
+  5 P02     C4       12     3        4h     50
+  6 P08     C6        9     4        6h     58
+  7 P07     C3        4     3        6h     48
+  8 P11     C8       11     3        8h     46
+  9 P04     C7       15     2        8h     36
+ 10 P06     C2       10     1       12h     22
+ 11 P09     C5        6     2       24h     20
+ 12 P10     C1        3     1       24h     10
+
+==============================================================================
+ PHASE 2b - BOX FILLING FOR TRIP 1 (0/1 knapsack DP)
+==============================================================================
+DP table  dp[i][c]  (rows = parcels in sorted order, cols = capacity kg)
+item(w,v)            0     3     6     9    12    15    18    21    24    27    30    33    36    39    40
+----------------------------------------------------------------------------------------------------------
+0: none              0     0     0     0     0     0     0     0     0     0     0     0     0     0     0
+1:P12(2,72)          0    72    72    72    72    72    72    72    72    72    72    72    72    72    72
+2:P01(8,72)          0    72    72    72   144   144   144   144   144   144   144   144   144   144   144
+3:P03(5,61)          0    72    72   133   144   205   205   205   205   205   205   205   205   205   205
+4:P05(7,70)          0    72    72   142   144   205   214   214   275   275   275   275   275   275   275
+5:P02(12,50)         0    72    72   142   144   205   214   214   275   275   275   275   325   325   325
+6:P08(9,58)          0    72    72   142   144   205   214   214   275   275   275   333   333   333   333
+7:P07(4,48)          0    72   120   142   181   205   251   262   275   323   323   333   381   381   381
+8:P11(11,46)         0    72   120   142   181   205   251   262   275   323   323   333   381   381   381
+9:P04(15,36)         0    72   120   142   181   205   251   262   275   323   323   333   381   381   381
+10:P06(10,22)        0    72   120   142   181   205   251   262   275   323   323   333   381   381   381
+11:P09(6,20)         0    72   120   142   181   205   251   262   275   323   323   343   381   381   381
+12:P10(3,10)         0    72   120   142   181   205   251   262   275   323   333   343   381   391   391
+
+Optimal value = 391, weight used = 38/40 kg
+Selected parcels: P12, P01, P03, P05, P08, P07, P10
+(Greedy value/weight heuristic would get 391 -> DP gain 0)
+
+==============================================================================
+ PHASE 3a - SHORTEST PATHS FROM DEPOT (Dijkstra)
+==============================================================================
+  D -> C3        3.0 km   path: D -> C3
+  D -> C1        4.0 km   path: D -> C1
+  D -> C2        6.0 km   path: D -> C2
+  D -> C4        9.0 km   path: D -> C1 -> C4
+  D -> C5       10.0 km   path: D -> C2 -> C5
+  D -> C6       10.0 km   path: D -> C3 -> C6
+  D -> C8       13.0 km   path: D -> C3 -> C6 -> C8
+  D -> C7       14.0 km   path: D -> C3 -> C6 -> C7
+
+==============================================================================
+ PHASE 3b - TRIPS AND ROUTES (nearest-neighbour TSP + 2-opt)
+==============================================================================
+
+Trip 1: 7 parcels, 38/40 kg, value 391, van 1 departs at 0.25 h
+  parcels   : P12, P01, P03, P05, P08, P07, P10
+  stop order: D -> C3 -> C6 -> C8 -> C5 -> C4 -> C1 -> D
+  road path : D -> C3 -> C6 -> C8 -> C7 -> C5 -> C4 -> C1 -> D
+  length    : 35.0 km (nearest-neighbour 43.0 km)
+     C3    at    3.0 km, t= 0.35 h  [P07]
+     C6    at   10.0 km, t= 0.68 h  [P08]
+     C8    at   13.0 km, t= 0.88 h  [P05]
+     C5    at   24.0 km, t= 1.35 h  [P03]
+     C4    at   26.0 km, t= 1.52 h  [P12]
+     C1    at   31.0 km, t= 1.78 h  [P01,P10]
+  optimal (Held-Karp) = 35.0 km -> NN ratio 1.229, final ratio 1.000
+
+Trip 2: 4 parcels, 39/40 kg, value 138, van 1 departs at 2.27 h
+  parcels   : P02, P11, P06, P09
+  stop order: D -> C2 -> C5 -> C4 -> C8 -> D
+  road path : D -> C2 -> C5 -> C4 -> C7 -> C8 -> C6 -> C3 -> D
+  length    : 38.0 km (nearest-neighbour 38.0 km)
+     C2    at    6.0 km, t= 2.47 h  [P06]
+     C5    at   10.0 km, t= 2.70 h  [P09]
+     C4    at   12.0 km, t= 2.87 h  [P02]
+     C8    at   25.0 km, t= 3.40 h  [P11]
+  optimal (Held-Karp) = 38.0 km -> NN ratio 1.000, final ratio 1.000
+
+Trip 3: 1 parcels, 15/40 kg, value 36, van 1 departs at 4.18 h
+  parcels   : P04
+  stop order: D -> C7 -> D
+  road path : D -> C3 -> C6 -> C7 -> C6 -> C3 -> D
+  length    : 28.0 km (nearest-neighbour 28.0 km)
+     C7    at   14.0 km, t= 4.65 h  [P04]
+  optimal (Held-Karp) = 28.0 km -> NN ratio 1.000, final ratio 1.000
+
+==============================================================================
+ SUMMARY
+==============================================================================
+Trips: 3   total distance: 101.0 km
+Delivered: 12/12   late: 0   too heavy for van: 0
+
+Runtime of major steps (ms):
+  sorting        0.032 ms  (  8.6%)
+  knapsack       0.125 ms  ( 33.3%)
+  dijkstra       0.150 ms  ( 40.2%)
+  nn_tsp         0.031 ms  (  8.3%)
+  two_opt        0.036 ms  (  9.6%)

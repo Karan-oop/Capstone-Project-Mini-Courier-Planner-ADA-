@@ -1,0 +1,164 @@
+
+==============================================================================
+ MINI-COURIER PLANNER
+==============================================================================
+Parcels file : data\medium_parcels.csv  (60 parcels)
+Graph file   : data\medium_edges.csv
+Depot=D  van capacity=60 kg  speed=30.0 km/h  vans=3  window=all  2-opt=on
+Graph: 31 nodes, 49 edges (adjacency list)
+    C21 -> D(5.2), C29(2), C18(4.3)
+      D -> C21(5.2), C26(4), C1(6.6), C2(2.1), C9(2)
+    C26 -> D(4), C14(4.4), C13(1.9), C8(4.2), C6(1.1)
+    C14 -> C26(4.4), C22(1), C4(3.1), C28(2.5), C27(1.5), C19(2)
+    C22 -> C14(1), C19(1.1)
+     C4 -> C14(3.1), C5(5.1), C3(1.2), C27(1.9)
+    C13 -> C26(1.9), C6(1.8)
+     C5 -> C4(5.1), C17(1.8), C12(1.2)
+    C28 -> C14(2.5), C3(2.4)
+    C17 -> C5(1.8), C7(1.1)
+     C8 -> C26(4.2), C23(1.9), C6(3.5)
+     C1 -> D(6.6), C11(4.4), C16(1.6), C24(3.4)
+  ... (19 more nodes)
+
+==============================================================================
+ PHASE 2a - PARCEL PRIORITISATION (merge sort: deadline asc, priority desc)
+==============================================================================
+  # parcel  dest     kg  prio  deadline  value
+  1 P009    C9        4     5        2h     72
+  2 P027    C4        6     5        2h     72
+  3 P018    C5        6     4        2h     62
+  4 P010    C13      20     4        2h     62
+  5 P014    C20       3     3        2h     52
+  6 P037    C11      13     3        2h     52
+  7 P049    C1       20     3        2h     52
+  8 P043    C26       5     2        2h     42
+  9 P028    C7        6     2        2h     42
+ 10 P006    C3       16     2        2h     42
+ 11 P033    C4        2     1        2h     32
+ 12 P047    C15       8     1        2h     32
+ 13 P001    C8       12     5        4h     70
+ 14 P030    C19      14     4        4h     60
+ 15 P013    C29       7     3        4h     50
+    ... 45 more
+
+==============================================================================
+ PHASE 2b - BOX FILLING FOR TRIP 1 (0/1 knapsack DP)
+==============================================================================
+Optimal value = 774, weight used = 60/60 kg
+Selected parcels: P009, P027, P018, P014, P043, P028, P033, P013, P024, P036, P002, P054, P060, P055, P025, P022, P011
+(Greedy value/weight heuristic would get 770 -> DP gain 4)
+
+==============================================================================
+ PHASE 3a - SHORTEST PATHS FROM DEPOT (Dijkstra)
+==============================================================================
+  D -> C9        2.0 km   path: D -> C9
+  D -> C2        2.1 km   path: D -> C2
+  D -> C15       3.1 km   path: D -> C9 -> C15
+  D -> C18       3.7 km   path: D -> C9 -> C18
+  D -> C20       3.7 km   path: D -> C2 -> C20
+  D -> C26       4.0 km   path: D -> C26
+  D -> C24       5.0 km   path: D -> C9 -> C15 -> C24
+  D -> C21       5.2 km   path: D -> C21
+  D -> C13       5.9 km   path: D -> C26 -> C13
+  D -> C29       6.2 km   path: D -> C9 -> C18 -> C29
+
+==============================================================================
+ PHASE 3b - TRIPS AND ROUTES (nearest-neighbour TSP + 2-opt)
+==============================================================================
+
+Trip 1: 17 parcels, 60/60 kg, value 774, van 1 departs at 0.25 h
+  parcels   : P009, P027, P018, P014, P043, P028, P033, P013, P024, P036, P002, P054, P060, P055, P025, P022, P011
+  stop order: D -> C7 -> C17 -> C5 -> C4 -> C22 -> C26 -> C21 -> C29 -> C30 -> C9 -> C20 -> D
+  road path : D -> C26 -> C14 -> C4 -> C5 -> C12 -> C7 -> C17 -> C5 -> C4 -> C14 -> C22 -> C14 -> C26 -> D -> C21 -> C29 -> C18 -> C15 -> C24 -> C30 -> C24 -> C15 -> C9 -> C20 -> C2 -> D
+  length    : 67.1 km (nearest-neighbour 73.5 km)
+
+Trip 2: 7 parcels, 60/60 kg, value 328, van 2 departs at 0.25 h
+  parcels   : P001, P059, P052, P021, P042, P007, P015
+  stop order: D -> C20 -> C16 -> C10 -> C23 -> C8 -> C27 -> C19 -> D
+  road path : D -> C2 -> C20 -> C16 -> C1 -> C11 -> C10 -> C11 -> C24 -> C15 -> C9 -> D -> C26 -> C6 -> C23 -> C8 -> C26 -> C14 -> C27 -> C14 -> C19 -> C14 -> C26 -> D
+  length    : 61.2 km (nearest-neighbour 61.2 km)
+  optimal (Held-Karp) = 61.2 km -> NN ratio 1.000, final ratio 1.000
+
+Trip 3: 5 parcels, 59/60 kg, value 252, van 3 departs at 0.25 h
+  parcels   : P037, P047, P030, P017, P050
+  stop order: D -> C21 -> C18 -> C15 -> C11 -> C19 -> D
+  road path : D -> C21 -> C18 -> C15 -> C24 -> C11 -> C24 -> C15 -> C9 -> D -> C26 -> C14 -> C19 -> C14 -> C26 -> D
+  length    : 42.3 km (nearest-neighbour 45.6 km)
+  optimal (Held-Karp) = 42.3 km -> NN ratio 1.078, final ratio 1.000
+
+Trip 4: 4 parcels, 60/60 kg, value 194, van 3 departs at 2.41 h
+  parcels   : P016, P038, P004, P012
+  stop order: D -> C15 -> C24 -> C1 -> C3 -> D
+  road path : D -> C9 -> C15 -> C24 -> C1 -> D -> C26 -> C14 -> C27 -> C3 -> C27 -> C14 -> C26 -> D
+  length    : 37.8 km (nearest-neighbour 37.8 km)
+  optimal (Held-Karp) = 37.8 km -> NN ratio 1.000, final ratio 1.000
+
+Trip 5: 4 parcels, 58/60 kg, value 182, van 2 departs at 3.24 h
+  parcels   : P010, P029, P057, P053
+  stop order: D -> C24 -> C13 -> C26 -> C17 -> D
+  road path : D -> C9 -> C15 -> C24 -> C15 -> C9 -> D -> C26 -> C13 -> C26 -> C14 -> C4 -> C5 -> C17 -> C5 -> C4 -> C14 -> C26 -> D
+  length    : 50.6 km (nearest-neighbour 58.6 km)
+  optimal (Held-Karp) = 50.6 km -> NN ratio 1.158, final ratio 1.000
+
+Trip 6: 4 parcels, 60/60 kg, value 178, van 1 departs at 3.84 h
+  parcels   : P020, P034, P046, P019
+  stop order: D -> C18 -> C30 -> C25 -> C27 -> D
+  road path : D -> C9 -> C18 -> C15 -> C24 -> C30 -> C11 -> C25 -> C11 -> C24 -> C15 -> C9 -> D -> C26 -> C14 -> C27 -> C14 -> C26 -> D
+  length    : 42.4 km (nearest-neighbour 42.4 km)
+  optimal (Held-Karp) = 42.4 km -> NN ratio 1.000, final ratio 1.000
+
+Trip 7: 4 parcels, 58/60 kg, value 158, van 3 departs at 4.32 h
+  parcels   : P049, P035, P056, P058
+  stop order: D -> C26 -> C8 -> C28 -> C1 -> D
+  road path : D -> C26 -> C8 -> C26 -> C14 -> C28 -> C14 -> C26 -> D -> C1 -> D
+  length    : 43.4 km (nearest-neighbour 43.4 km)
+  optimal (Held-Karp) = 43.4 km -> NN ratio 1.000, final ratio 1.000
+
+Trip 8: 4 parcels, 60/60 kg, value 134, van 2 departs at 5.58 h
+  parcels   : P006, P041, P039, P008
+  stop order: D -> C29 -> C1 -> C14 -> C3 -> D
+  road path : D -> C9 -> C18 -> C29 -> C18 -> C15 -> C24 -> C1 -> D -> C26 -> C14 -> C27 -> C3 -> C27 -> C14 -> C26 -> D
+  length    : 44.5 km (nearest-neighbour 44.5 km)
+  optimal (Held-Karp) = 44.5 km -> NN ratio 1.000, final ratio 1.000
+
+Trip 9: 4 parcels, 60/60 kg, value 122, van 1 departs at 5.90 h
+  parcels   : P023, P005, P031, P048
+  stop order: D -> C15 -> C30 -> C16 -> C14 -> D
+  road path : D -> C9 -> C15 -> C24 -> C30 -> C11 -> C1 -> C16 -> C20 -> C2 -> D -> C26 -> C14 -> C26 -> D
+  length    : 38.0 km (nearest-neighbour 38.0 km)
+  optimal (Held-Karp) = 38.0 km -> NN ratio 1.000, final ratio 1.000
+
+Trip 10: 3 parcels, 52/60 kg, value 90, van 3 departs at 6.42 h
+  parcels   : P044, P045, P051
+  stop order: D -> C15 -> C19 -> C3 -> D
+  road path : D -> C9 -> C15 -> C9 -> D -> C26 -> C14 -> C19 -> C14 -> C27 -> C3 -> C27 -> C14 -> C26 -> D
+  length    : 33.0 km (nearest-neighbour 33.0 km)
+  optimal (Held-Karp) = 33.0 km -> NN ratio 1.000, final ratio 1.000
+
+Trip 11: 3 parcels, 50/60 kg, value 74, van 2 departs at 7.71 h
+  parcels   : P040, P026, P003
+  stop order: D -> C26 -> C2 -> C10 -> D
+  road path : D -> C26 -> D -> C2 -> C15 -> C24 -> C11 -> C10 -> C11 -> C24 -> C15 -> C9 -> D
+  length    : 30.6 km (nearest-neighbour 34.2 km)
+  optimal (Held-Karp) = 30.6 km -> NN ratio 1.118, final ratio 1.000
+
+Trip 12: 1 parcels, 19/60 kg, value 10, van 1 departs at 7.82 h
+  parcels   : P032
+  stop order: D -> C3 -> D
+  road path : D -> C26 -> C14 -> C27 -> C3 -> C27 -> C14 -> C26 -> D
+  length    : 22.8 km (nearest-neighbour 22.8 km)
+  optimal (Held-Karp) = 22.8 km -> NN ratio 1.000, final ratio 1.000
+
+==============================================================================
+ SUMMARY
+==============================================================================
+Trips: 12   total distance: 513.7 km
+Delivered: 60/60   late: 13   too heavy for van: 0
+Late parcels: P009, P014, P010, P029, P034, P020, P035, P049, P041, P006, P023, P040, P026
+
+Runtime of major steps (ms):
+  sorting        0.119 ms  (  1.0%)
+  knapsack       6.321 ms  ( 53.8%)
+  dijkstra       4.223 ms  ( 35.9%)
+  nn_tsp         0.525 ms  (  4.5%)
+  two_opt        0.567 ms  (  4.8%)

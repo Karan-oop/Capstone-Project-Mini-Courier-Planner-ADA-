@@ -1,0 +1,24 @@
+test_known_distances (test_algorithms.TestGraph.test_known_distances) ... ok
+test_matches_floyd_warshall (test_algorithms.TestGraph.test_matches_floyd_warshall) ... ok
+test_negative_weight_rejected (test_algorithms.TestGraph.test_negative_weight_rejected) ... ok
+test_unreachable (test_algorithms.TestGraph.test_unreachable) ... ok
+test_against_brute_force (test_algorithms.TestKnapsack.test_against_brute_force) ... ok
+test_greedy_can_be_suboptimal (test_algorithms.TestKnapsack.test_greedy_can_be_suboptimal) ... ok
+test_textbook_example (test_algorithms.TestKnapsack.test_textbook_example) ... ok
+test_zero_capacity (test_algorithms.TestKnapsack.test_zero_capacity) ... ok
+test_candidate_window (test_algorithms.TestPlanner.test_candidate_window) ... ok
+test_generated_datasets_and_options (test_algorithms.TestPlanner.test_generated_datasets_and_options) ... ok
+test_more_vans_never_increase_lateness_on_medium (test_algorithms.TestPlanner.test_more_vans_never_increase_lateness_on_medium) ... ok
+test_overweight_parcel_unassigned (test_algorithms.TestPlanner.test_overweight_parcel_unassigned) ... ok
+test_path_cache_gives_identical_plan (test_algorithms.TestPlanner.test_path_cache_gives_identical_plan) ... ok
+test_small_dataset (test_algorithms.TestPlanner.test_small_dataset) ... ok
+test_all_sorts_match_builtin (test_algorithms.TestSorting.test_all_sorts_match_builtin) ... ok
+test_input_not_modified (test_algorithms.TestSorting.test_input_not_modified) ... ok
+test_merge_sort_is_stable (test_algorithms.TestSorting.test_merge_sort_is_stable) ... ok
+test_parcel_order (test_algorithms.TestSorting.test_parcel_order) ... ok
+test_tours_are_valid_and_bounded (test_algorithms.TestTSP.test_tours_are_valid_and_bounded) ... ok
+
+----------------------------------------------------------------------
+Ran 19 tests in 0.303s
+
+OK

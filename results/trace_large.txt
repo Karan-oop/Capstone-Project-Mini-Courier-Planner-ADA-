@@ -1,0 +1,384 @@
+
+==============================================================================
+ MINI-COURIER PLANNER
+==============================================================================
+Parcels file : data\large_parcels.csv  (500 parcels)
+Graph file   : data\large_edges.csv
+Depot=D  van capacity=120 kg  speed=30.0 km/h  vans=10  window=all  2-opt=on
+Graph: 201 nodes, 313 edges (adjacency list)
+    C70 -> D(6.5), C133(1.9), C126(0.6), C11(1.3), C59(0.8)
+      D -> C70(6.5), C71(5.1), C200(2.1), C181(1.5), C179(1), C175(0.6)
+    C71 -> D(5.1), C183(2.1), C117(0.9), C12(1.9), C184(1.3), C42(0.7)
+   C133 -> C70(1.9), C135(3.5), C198(0.9), C99(0.8)
+   C183 -> C71(2.1), C97(4.9), C170(1.6), C3(1.4), C166(1.1), C108(1.3)
+    C97 -> C183(4.9), C106(5.6), C193(0.5), C57(3.4), C6(1)
+   C117 -> C71(0.9), C42(0.4), C108(0.4)
+   C106 -> C97(5.6), C14(0.8), C96(0.9)
+   C200 -> D(2.1), C9(1.4), C51(4.8), C118(0.6), C168(0.2)
+    C12 -> C71(1.9), C55(1.2), C32(1.1), C39(0.6), C190(0.3), C45(0.5)
+   C193 -> C97(0.5), C98(2.3), C37(1.4), C64(1.1), C6(1.3)
+     C9 -> C200(1.4), C162(2.6), C113(4.4), C123(1.1), C91(1.1), C130(0.8), C75(0.8)
+  ... (189 more nodes)
+
+==============================================================================
+ PHASE 2a - PARCEL PRIORITISATION (merge sort: deadline asc, priority desc)
+==============================================================================
+  # parcel  dest     kg  prio  deadline  value
+  1 P210    C18       6     5        2h     72
+  2 P228    C194      6     5        2h     72
+  3 P489    C21       6     5        2h     72
+  4 P031    C197      8     5        2h     72
+  5 P343    C6        9     5        2h     72
+  6 P178    C174     11     5        2h     72
+  7 P444    C138     13     5        2h     72
+  8 P336    C147     19     5        2h     72
+  9 P050    C177      5     4        2h     62
+ 10 P167    C84       6     4        2h     62
+ 11 P386    C13       6     4        2h     62
+ 12 P083    C44       7     4        2h     62
+ 13 P176    C181      7     4        2h     62
+ 14 P062    C117      8     4        2h     62
+ 15 P369    C80       9     4        2h     62
+    ... 485 more
+
+==============================================================================
+ PHASE 2b - BOX FILLING FOR TRIP 1 (0/1 knapsack DP)
+==============================================================================
+Optimal value = 2662, weight used = 120/120 kg
+Selected parcels: P016, P087, P243, P289, P033, P151, P211, P268, P101, P099, P278, P127, P459, P042, P430, P128, P498, P162, P226, P063, P376, P293, P061, P180, P492, P106, P209, P418, P456, P230, P449, P215, P149, P366, P363, P373, P021, P438, P100, P261, P071, P325, P103, P435, P465, P013, P153, P023, P046, P256, P290, P346, P009, P160, P247, P248, P365, P427, P454
+(Greedy value/weight heuristic would get 2662 -> DP gain 0)
+
+==============================================================================
+ PHASE 3a - SHORTEST PATHS FROM DEPOT (Dijkstra)
+==============================================================================
+  D -> C175      0.6 km   path: D -> C175
+  D -> C179      1.0 km   path: D -> C179
+  D -> C181      1.5 km   path: D -> C181
+  D -> C196      2.0 km   path: D -> C181 -> C196
+  D -> C200      2.1 km   path: D -> C200
+  D -> C168      2.3 km   path: D -> C200 -> C168
+  D -> C118      2.7 km   path: D -> C200 -> C118
+  D -> C90       2.9 km   path: D -> C181 -> C90
+  D -> C100      3.3 km   path: D -> C200 -> C168 -> C100
+  D -> C129      3.5 km   path: D -> C200 -> C118 -> C129
+
+==============================================================================
+ PHASE 3b - TRIPS AND ROUTES (nearest-neighbour TSP + 2-opt)
+==============================================================================
+
+Trip 1: 59 parcels, 120/120 kg, value 2662, van 1 departs at 0.25 h
+  parcels   : P016, P087, P243, P289, P033, P151, P211, P268, P101, P099, P278, P127, P459, P042, P430, P128, P498, P162, P226, P063, P376, P293, P061, P180, P492, P106, P209, P418, P456, P230, P449, P215, P149, P366, P363, P373, P021, P438, P100, P261, P071, P325, P103, P435, P465, P013, P153, P023, P046, P256, P290, P346, P009, P160, P247, P248, P365, P427, P454
+  stop order: D -> C175 -> C196 -> C67 -> C90 -> C129 -> C191 -> C46 -> C159 -> C34 -> C135 -> C132 -> C158 -> C22 -> C100 -> C137 -> C123 -> C2 -> C16 -> C138 -> C149 -> C163 -> C110 -> C26 -> C146 -> C173 -> C58 -> C31 -> C182 -> C87 -> C131 -> C101 -> C66 -> C86 -> C61 -> C139 -> C96 -> C62 -> C98 -> C134 -> C21 -> C53 -> C195 -> C55 -> C10 -> C125 -> C5 -> C32 -> C45 -> C12 -> C170 -> C42 -> D
+  road path : D -> C175 -> C179 -> C35 -> C196 -> C181 -> C63 -> C67 -> C111 -> C90 -> C129 -> C118 -> C94 -> C191 -> C46 -> C29 -> C159 -> C34 -> C159 -> C135 -> C132 -> C135 -> C180 -> C189 -> C158 -> C122 -> C140 -> C188 -> C68 -> C127 -> C29 -> C46 -> C22 -> C94 -> C118 -> C168 -> C100 -> C137 -> C123 -> C9 -> C91 -> C15 -> C2 -> C16 -> C162 -> C138 -> C149 -> C84 -> C19 -> C163 -> C43 -> C58 -> C177 -> C51 -> C1 -> C110 -> C1 -> C26 -> C146 -> C51 -> C173 -> C177 -> C58 -> C105 -> C141 -> C31 -> C40 -> C24 -> C93 -> C182 -> C8 -> C87 -> C171 -> C109 -> C131 -> C85 -> C83 -> C114 -> C143 -> C101 -> C52 -> C66 -> C156 -> C162 -> C86 -> C103 -> C167 -> C61 -> C64 -> C193 -> C97 -> C106 -> C14 -> C88 -> C139 -> C88 -> C96 -> C106 -> C97 -> C57 -> C172 -> C62 -> C172 -> C57 -> C97 -> C193 -> C98 -> C134 -> C155 -> C184 -> C71 -> C12 -> C55 -> C21 -> C55 -> C53 -> C55 -> C195 -> C55 -> C12 -> C32 -> C125 -> C76 -> C10 -> C76 -> C125 -> C32 -> C5 -> C32 -> C12 -> C45 -> C12 -> C71 -> C42 -> C136 -> C170 -> C136 -> C42 -> C71 -> D
+  length    : 162.6 km (nearest-neighbour 199.2 km)
+
+Trip 2: 28 parcels, 120/120 kg, value 1452, van 2 departs at 0.25 h
+  parcels   : P210, P228, P489, P050, P167, P386, P299, P011, P310, P406, P220, P237, P255, P434, P086, P352, P231, P296, P421, P375, P383, P321, P169, P093, P157, P495, P102, P182
+  stop order: D -> C175 -> C90 -> C159 -> C176 -> C198 -> C42 -> C108 -> C104 -> C53 -> C21 -> C121 -> C194 -> C13 -> C172 -> C178 -> C86 -> C2 -> C91 -> C84 -> C177 -> C31 -> C8 -> C18 -> C114 -> C138 -> C130 -> C200 -> D
+  road path : D -> C175 -> C179 -> C35 -> C181 -> C90 -> C129 -> C118 -> C94 -> C46 -> C29 -> C159 -> C135 -> C180 -> C176 -> C11 -> C70 -> C133 -> C198 -> C133 -> C70 -> D -> C71 -> C42 -> C108 -> C117 -> C71 -> C12 -> C55 -> C104 -> C53 -> C55 -> C21 -> C55 -> C12 -> C32 -> C125 -> C76 -> C121 -> C76 -> C125 -> C32 -> C12 -> C71 -> C184 -> C142 -> C194 -> C142 -> C184 -> C155 -> C13 -> C134 -> C98 -> C193 -> C97 -> C57 -> C172 -> C57 -> C97 -> C106 -> C14 -> C88 -> C178 -> C88 -> C14 -> C106 -> C97 -> C193 -> C64 -> C61 -> C167 -> C103 -> C86 -> C162 -> C16 -> C2 -> C15 -> C91 -> C9 -> C130 -> C149 -> C84 -> C19 -> C43 -> C58 -> C177 -> C58 -> C105 -> C141 -> C31 -> C40 -> C24 -> C93 -> C182 -> C8 -> C18 -> C8 -> C87 -> C171 -> C185 -> C85 -> C83 -> C114 -> C83 -> C148 -> C4 -> C138 -> C149 -> C130 -> C9 -> C200 -> D
+  length    : 148.4 km (nearest-neighbour 168.7 km)
+
+Trip 3: 23 parcels, 120/120 kg, value 1112, van 3 departs at 0.25 h
+  parcels   : P031, P083, P176, P242, P396, P029, P429, P186, P378, P217, P232, P312, P223, P179, P439, P332, P091, P285, P374, P139, P201, P204, P117
+  stop order: D -> C181 -> C190 -> C32 -> C65 -> C33 -> C170 -> C197 -> C112 -> C194 -> C134 -> C28 -> C6 -> C44 -> C124 -> C193 -> C156 -> C27 -> C168 -> C132 -> C99 -> C174 -> D
+  road path : D -> C181 -> D -> C71 -> C12 -> C190 -> C12 -> C32 -> C65 -> C125 -> C76 -> C128 -> C33 -> C128 -> C76 -> C125 -> C32 -> C12 -> C71 -> C42 -> C136 -> C170 -> C197 -> C170 -> C183 -> C3 -> C112 -> C194 -> C142 -> C184 -> C155 -> C134 -> C98 -> C28 -> C37 -> C193 -> C6 -> C97 -> C57 -> C44 -> C57 -> C172 -> C62 -> C119 -> C124 -> C119 -> C62 -> C172 -> C57 -> C97 -> C193 -> C64 -> C61 -> C167 -> C103 -> C86 -> C162 -> C156 -> C162 -> C9 -> C200 -> C51 -> C27 -> C51 -> C200 -> C168 -> C118 -> C94 -> C46 -> C29 -> C159 -> C135 -> C132 -> C135 -> C133 -> C99 -> C133 -> C198 -> C174 -> C198 -> C133 -> C70 -> D
+  length    : 116.8 km (nearest-neighbour 130.8 km)
+
+Trip 4: 19 parcels, 120/120 kg, value 904, van 4 departs at 0.25 h
+  parcels   : P343, P062, P369, P437, P089, P192, P188, P307, P462, P494, P419, P262, P002, P470, P298, P277, P491, P463, P206
+  stop order: D -> C196 -> C90 -> C147 -> C135 -> C27 -> C173 -> C19 -> C105 -> C18 -> C123 -> C80 -> C52 -> C6 -> C170 -> C117 -> C184 -> C115 -> C30 -> D
+  road path : D -> C181 -> C196 -> C181 -> C90 -> C129 -> C118 -> C94 -> C46 -> C29 -> C159 -> C135 -> C147 -> C135 -> C159 -> C29 -> C46 -> C94 -> C118 -> C200 -> C51 -> C27 -> C51 -> C173 -> C177 -> C58 -> C43 -> C19 -> C163 -> C105 -> C141 -> C31 -> C40 -> C24 -> C93 -> C182 -> C8 -> C18 -> C8 -> C87 -> C171 -> C113 -> C9 -> C123 -> C9 -> C162 -> C80 -> C162 -> C156 -> C66 -> C52 -> C66 -> C156 -> C162 -> C86 -> C103 -> C167 -> C61 -> C64 -> C193 -> C6 -> C97 -> C183 -> C170 -> C136 -> C42 -> C117 -> C71 -> C184 -> C71 -> C12 -> C55 -> C115 -> C55 -> C12 -> C32 -> C30 -> C32 -> C12 -> C71 -> D
+  length    : 102.7 km (nearest-neighbour 121.0 km)
+
+Trip 5: 18 parcels, 120/120 kg, value 804, van 5 departs at 0.25 h
+  parcels   : P178, P487, P400, P006, P088, P118, P271, P476, P064, P104, P387, P389, P131, P184, P252, P381, P404, P208
+  stop order: D -> C146 -> C54 -> C4 -> C139 -> C155 -> C184 -> C161 -> C115 -> C32 -> C12 -> C72 -> C174 -> C126 -> C122 -> C132 -> C127 -> C29 -> C95 -> D
+  road path : D -> C200 -> C51 -> C146 -> C51 -> C177 -> C58 -> C105 -> C141 -> C31 -> C40 -> C24 -> C54 -> C145 -> C113 -> C83 -> C148 -> C4 -> C138 -> C162 -> C86 -> C103 -> C167 -> C61 -> C64 -> C193 -> C97 -> C106 -> C14 -> C88 -> C139 -> C88 -> C14 -> C106 -> C97 -> C193 -> C98 -> C134 -> C155 -> C184 -> C71 -> C12 -> C55 -> C104 -> C161 -> C104 -> C55 -> C115 -> C55 -> C12 -> C32 -> C12 -> C71 -> D -> C70 -> C133 -> C198 -> C72 -> C174 -> C198 -> C133 -> C70 -> C126 -> C157 -> C11 -> C176 -> C7 -> C189 -> C158 -> C122 -> C158 -> C189 -> C180 -> C135 -> C132 -> C135 -> C159 -> C127 -> C29 -> C46 -> C94 -> C118 -> C168 -> C100 -> C137 -> C123 -> C95 -> C75 -> C9 -> C200 -> D
+  length    : 119.1 km (nearest-neighbour 126.4 km)
+
+Trip 6: 16 parcels, 120/120 kg, value 736, van 6 departs at 0.25 h
+  parcels   : P372, P377, P196, P414, P481, P447, P425, P297, P212, P370, P282, P275, P497, P394, P207, P175
+  stop order: D -> C129 -> C165 -> C157 -> C190 -> C38 -> C3 -> C197 -> C166 -> C82 -> C28 -> C77 -> C172 -> C171 -> C75 -> C123 -> C137 -> D
+  road path : D -> C200 -> C118 -> C129 -> C118 -> C94 -> C46 -> C29 -> C127 -> C68 -> C165 -> C122 -> C158 -> C189 -> C7 -> C176 -> C11 -> C157 -> C126 -> C70 -> D -> C71 -> C12 -> C190 -> C12 -> C71 -> C184 -> C38 -> C142 -> C112 -> C3 -> C183 -> C170 -> C197 -> C170 -> C183 -> C166 -> C3 -> C112 -> C194 -> C82 -> C48 -> C28 -> C37 -> C193 -> C97 -> C57 -> C44 -> C77 -> C44 -> C57 -> C172 -> C57 -> C97 -> C193 -> C64 -> C61 -> C167 -> C103 -> C86 -> C162 -> C138 -> C4 -> C148 -> C83 -> C85 -> C109 -> C171 -> C113 -> C9 -> C75 -> C123 -> C137 -> C100 -> C168 -> C200 -> D
+  length    : 99.4 km (nearest-neighbour 113.2 km)
+
+Trip 7: 15 parcels, 120/120 kg, value 676, van 7 departs at 0.25 h
+  parcels   : P444, P474, P035, P485, P085, P216, P436, P229, P236, P415, P468, P416, P112, P057, P240
+  stop order: D -> C190 -> C45 -> C53 -> C142 -> C48 -> C106 -> C88 -> C167 -> C86 -> C152 -> C138 -> C83 -> C141 -> C74 -> C105 -> D
+  road path : D -> C71 -> C12 -> C190 -> C45 -> C12 -> C55 -> C53 -> C55 -> C12 -> C71 -> C184 -> C142 -> C194 -> C82 -> C48 -> C28 -> C37 -> C193 -> C97 -> C106 -> C14 -> C88 -> C14 -> C106 -> C97 -> C193 -> C64 -> C61 -> C167 -> C103 -> C86 -> C162 -> C156 -> C152 -> C156 -> C162 -> C138 -> C4 -> C148 -> C83 -> C113 -> C31 -> C141 -> C74 -> C105 -> C163 -> C19 -> C84 -> C149 -> C130 -> C9 -> C200 -> D
+  length    : 70.4 km (nearest-neighbour 87.6 km)
+
+Trip 8: 14 parcels, 120/120 kg, value 632, van 8 departs at 0.25 h
+  parcels   : P041, P090, P213, P367, P473, P424, P450, P073, P110, P218, P189, P038, P143, P392
+  stop order: D -> C179 -> C63 -> C188 -> C68 -> C46 -> C137 -> C172 -> C199 -> C37 -> C112 -> C108 -> C190 -> C115 -> C5 -> D
+  road path : D -> C179 -> C35 -> C181 -> C63 -> C111 -> C90 -> C129 -> C118 -> C94 -> C46 -> C29 -> C127 -> C68 -> C188 -> C68 -> C127 -> C29 -> C46 -> C94 -> C118 -> C168 -> C100 -> C137 -> C123 -> C9 -> C162 -> C86 -> C103 -> C167 -> C61 -> C64 -> C193 -> C97 -> C57 -> C172 -> C57 -> C97 -> C193 -> C37 -> C199 -> C37 -> C28 -> C48 -> C82 -> C194 -> C112 -> C3 -> C183 -> C108 -> C117 -> C71 -> C12 -> C190 -> C12 -> C55 -> C115 -> C55 -> C12 -> C32 -> C5 -> C32 -> C12 -> C71 -> D
+  length    : 78.3 km (nearest-neighbour 83.0 km)
+
+Trip 9: 15 parcels, 120/120 kg, value 598, van 9 departs at 0.25 h
+  parcels   : P445, P388, P452, P019, P164, P003, P037, P393, P109, P451, P292, P244, P339, P402, P272
+  stop order: D -> C175 -> C126 -> C132 -> C118 -> C67 -> C137 -> C123 -> C91 -> C23 -> C54 -> C4 -> C103 -> C124 -> C65 -> D
+  road path : D -> C175 -> D -> C70 -> C126 -> C70 -> C133 -> C135 -> C132 -> C135 -> C159 -> C29 -> C46 -> C94 -> C118 -> C129 -> C90 -> C111 -> C67 -> C111 -> C90 -> C129 -> C118 -> C168 -> C100 -> C137 -> C123 -> C9 -> C91 -> C9 -> C200 -> C51 -> C1 -> C110 -> C23 -> C110 -> C1 -> C51 -> C177 -> C58 -> C105 -> C141 -> C31 -> C40 -> C24 -> C54 -> C145 -> C113 -> C83 -> C148 -> C4 -> C138 -> C162 -> C86 -> C103 -> C167 -> C61 -> C64 -> C193 -> C97 -> C57 -> C172 -> C62 -> C119 -> C124 -> C119 -> C62 -> C172 -> C57 -> C97 -> C183 -> C71 -> C12 -> C32 -> C65 -> C32 -> C12 -> C71 -> D
+  length    : 107.1 km (nearest-neighbour 131.2 km)
+
+Trip 10: 12 parcels, 120/120 kg, value 558, van 10 departs at 0.25 h
+  parcels   : P008, P082, P191, P043, P446, P132, P012, P322, P457, P199, P342, P092
+  stop order: D -> C99 -> C189 -> C132 -> C191 -> C168 -> C138 -> C66 -> C143 -> C139 -> C79 -> C142 -> C38 -> D
+  road path : D -> C70 -> C133 -> C99 -> C133 -> C135 -> C180 -> C189 -> C180 -> C135 -> C132 -> C135 -> C159 -> C29 -> C46 -> C191 -> C94 -> C118 -> C168 -> C200 -> C9 -> C130 -> C149 -> C138 -> C162 -> C156 -> C66 -> C52 -> C143 -> C52 -> C66 -> C156 -> C162 -> C86 -> C103 -> C167 -> C61 -> C64 -> C193 -> C97 -> C106 -> C14 -> C88 -> C139 -> C88 -> C14 -> C106 -> C97 -> C193 -> C98 -> C79 -> C98 -> C82 -> C194 -> C142 -> C38 -> C184 -> C71 -> D
+  length    : 80.9 km (nearest-neighbour 95.9 km)
+
+Trip 11: 11 parcels, 120/120 kg, value 530, van 7 departs at 4.35 h
+  parcels   : P095, P156, P466, P355, P273, P145, P122, P345, P407, P302, P134
+  stop order: D -> C2 -> C37 -> C3 -> C96 -> C160 -> C4 -> C141 -> C24 -> C100 -> C189 -> C70 -> D
+  road path : D -> C200 -> C9 -> C91 -> C15 -> C2 -> C15 -> C162 -> C86 -> C103 -> C167 -> C61 -> C64 -> C193 -> C37 -> C28 -> C48 -> C82 -> C194 -> C112 -> C3 -> C112 -> C194 -> C82 -> C98 -> C193 -> C97 -> C106 -> C96 -> C106 -> C97 -> C57 -> C172 -> C62 -> C119 -> C160 -> C119 -> C62 -> C172 -> C57 -> C97 -> C193 -> C64 -> C61 -> C167 -> C103 -> C86 -> C162 -> C138 -> C4 -> C149 -> C84 -> C19 -> C163 -> C105 -> C141 -> C31 -> C40 -> C24 -> C54 -> C145 -> C113 -> C9 -> C123 -> C137 -> C100 -> C168 -> C118 -> C94 -> C46 -> C29 -> C159 -> C135 -> C180 -> C189 -> C7 -> C176 -> C11 -> C70 -> D
+  length    : 109.0 km (nearest-neighbour 117.3 km)
+
+Trip 12: 11 parcels, 120/120 kg, value 510, van 10 departs at 4.40 h
+  parcels   : P141, P411, P147, P233, P076, P017, P318, P260, P379, P259, P461
+  stop order: D -> C128 -> C69 -> C12 -> C50 -> C166 -> C61 -> C149 -> C109 -> C94 -> C46 -> C116 -> D
+  road path : D -> C71 -> C12 -> C32 -> C125 -> C76 -> C128 -> C76 -> C125 -> C25 -> C69 -> C32 -> C12 -> C71 -> C42 -> C136 -> C170 -> C50 -> C170 -> C183 -> C166 -> C3 -> C112 -> C194 -> C82 -> C98 -> C193 -> C64 -> C61 -> C167 -> C103 -> C86 -> C162 -> C138 -> C149 -> C4 -> C148 -> C83 -> C85 -> C109 -> C185 -> C113 -> C9 -> C200 -> C118 -> C94 -> C46 -> C29 -> C159 -> C135 -> C133 -> C99 -> C17 -> C116 -> C17 -> C99 -> C133 -> C70 -> D
+  length    : 82.3 km (nearest-neighbour 89.6 km)
+
+Trip 13: 10 parcels, 120/120 kg, value 494, van 8 departs at 4.51 h
+  parcels   : P018, P287, P276, P123, P246, P335, P317, P420, P048, P054
+  stop order: D -> C4 -> C156 -> C143 -> C177 -> C26 -> C159 -> C155 -> C79 -> C32 -> C161 -> D
+  road path : D -> C200 -> C9 -> C130 -> C149 -> C4 -> C138 -> C162 -> C156 -> C66 -> C52 -> C143 -> C114 -> C83 -> C113 -> C31 -> C141 -> C105 -> C58 -> C177 -> C51 -> C1 -> C26 -> C1 -> C51 -> C200 -> C118 -> C94 -> C46 -> C29 -> C159 -> C29 -> C46 -> C94 -> C118 -> C200 -> D -> C71 -> C184 -> C155 -> C134 -> C98 -> C79 -> C98 -> C82 -> C194 -> C142 -> C184 -> C71 -> C12 -> C32 -> C12 -> C55 -> C104 -> C161 -> C104 -> C55 -> C12 -> C71 -> D
+  length    : 79.5 km (nearest-neighbour 79.5 km)
+  optimal (Held-Karp) = 72.4 km -> NN ratio 1.098, final ratio 1.098
+
+Trip 14: 10 parcels, 120/120 kg, value 478, van 6 departs at 5.41 h
+  parcels   : P049, P055, P403, P395, P423, P286, P338, P081, P168, P047
+  stop order: D -> C174 -> C189 -> C68 -> C46 -> C130 -> C74 -> C24 -> C8 -> C87 -> C9 -> D
+  road path : D -> C70 -> C133 -> C198 -> C174 -> C198 -> C133 -> C135 -> C180 -> C189 -> C158 -> C122 -> C140 -> C188 -> C68 -> C127 -> C29 -> C46 -> C94 -> C118 -> C200 -> C9 -> C130 -> C149 -> C84 -> C19 -> C163 -> C105 -> C74 -> C141 -> C31 -> C40 -> C24 -> C93 -> C182 -> C8 -> C87 -> C171 -> C113 -> C9 -> C200 -> D
+  length    : 58.2 km (nearest-neighbour 68.4 km)
+  optimal (Held-Karp) = 58.2 km -> NN ratio 1.175, final ratio 1.000
+
+Trip 15: 9 parcels, 120/120 kg, value 456, van 9 departs at 5.47 h
+  parcels   : P336, P044, P181, P183, P185, P433, P120, P138, P116
+  stop order: D -> C147 -> C191 -> C137 -> C123 -> C52 -> C86 -> C48 -> C170 -> C20 -> D
+  road path : D -> C200 -> C118 -> C94 -> C46 -> C29 -> C159 -> C135 -> C147 -> C135 -> C159 -> C29 -> C46 -> C191 -> C94 -> C118 -> C168 -> C100 -> C137 -> C123 -> C9 -> C162 -> C156 -> C66 -> C52 -> C66 -> C156 -> C162 -> C86 -> C103 -> C167 -> C61 -> C64 -> C193 -> C37 -> C28 -> C48 -> C82 -> C194 -> C112 -> C3 -> C183 -> C170 -> C136 -> C42 -> C71 -> C12 -> C55 -> C195 -> C20 -> C195 -> C55 -> C12 -> C71 -> D
+  length    : 65.2 km (nearest-neighbour 72.9 km)
+  optimal (Held-Karp) = 65.2 km -> NN ratio 1.118, final ratio 1.000
+
+Trip 16: 8 parcels, 120/120 kg, value 444, van 4 departs at 5.72 h
+  parcels   : P391, P443, P331, P412, P341, P270, P065, P467
+  stop order: D -> C90 -> C84 -> C31 -> C131 -> C107 -> C57 -> C157 -> C11 -> D
+  road path : D -> C181 -> C90 -> C129 -> C118 -> C200 -> C9 -> C130 -> C149 -> C84 -> C19 -> C163 -> C105 -> C141 -> C31 -> C113 -> C185 -> C109 -> C131 -> C85 -> C83 -> C148 -> C4 -> C138 -> C162 -> C86 -> C107 -> C103 -> C167 -> C61 -> C64 -> C193 -> C97 -> C57 -> C97 -> C183 -> C71 -> D -> C70 -> C126 -> C157 -> C11 -> C70 -> D
+  length    : 69.1 km (nearest-neighbour 69.1 km)
+  optimal (Held-Karp) = 69.1 km -> NN ratio 1.000, final ratio 1.000
+
+Trip 17: 10 parcels, 120/120 kg, value 432, van 5 departs at 6.27 h
+  parcels   : P258, P241, P283, P080, P158, P305, P371, P146, P257, P039
+  stop order: D -> C179 -> C71 -> C128 -> C12 -> C142 -> C166 -> C98 -> C106 -> C31 -> C68 -> D
+  road path : D -> C179 -> D -> C71 -> C12 -> C32 -> C125 -> C76 -> C128 -> C76 -> C125 -> C32 -> C12 -> C71 -> C184 -> C142 -> C112 -> C3 -> C166 -> C3 -> C112 -> C194 -> C82 -> C98 -> C193 -> C97 -> C106 -> C97 -> C193 -> C64 -> C61 -> C167 -> C103 -> C86 -> C162 -> C138 -> C149 -> C84 -> C19 -> C163 -> C105 -> C141 -> C31 -> C113 -> C9 -> C200 -> C118 -> C94 -> C46 -> C29 -> C127 -> C68 -> C127 -> C29 -> C46 -> C94 -> C118 -> C200 -> D
+  length    : 86.5 km (nearest-neighbour 95.4 km)
+  optimal (Held-Karp) = 86.5 km -> NN ratio 1.103, final ratio 1.000
+
+Trip 18: 9 parcels, 120/120 kg, value 418, van 3 departs at 6.49 h
+  parcels   : P068, P096, P200, P195, P070, P327, P351, P288, P482
+  stop order: D -> C195 -> C55 -> C184 -> C96 -> C60 -> C64 -> C159 -> C188 -> D
+  road path : D -> C71 -> C12 -> C55 -> C195 -> C55 -> C12 -> C71 -> C184 -> C142 -> C194 -> C82 -> C98 -> C193 -> C97 -> C106 -> C96 -> C106 -> C97 -> C57 -> C44 -> C60 -> C44 -> C57 -> C97 -> C193 -> C64 -> C61 -> C167 -> C103 -> C86 -> C162 -> C9 -> C200 -> C118 -> C94 -> C46 -> C29 -> C159 -> C68 -> C188 -> C68 -> C127 -> C29 -> C46 -> C94 -> C118 -> C200 -> D
+  length    : 76.4 km (nearest-neighbour 81.2 km)
+  optimal (Held-Karp) = 76.4 km -> NN ratio 1.063, final ratio 1.000
+
+Trip 19: 9 parcels, 120/120 kg, value 400, van 2 departs at 8.15 h
+  parcels   : P105, P040, P448, P051, P203, P263, P344, P221, P001
+  stop order: D -> C184 -> C164 -> C19 -> C8 -> C109 -> C122 -> C59 -> D
+  road path : D -> C71 -> C184 -> C71 -> D -> C200 -> C51 -> C164 -> C51 -> C177 -> C58 -> C43 -> C19 -> C163 -> C105 -> C141 -> C31 -> C40 -> C24 -> C93 -> C182 -> C8 -> C87 -> C171 -> C109 -> C185 -> C113 -> C9 -> C200 -> C118 -> C94 -> C46 -> C29 -> C127 -> C68 -> C188 -> C140 -> C122 -> C158 -> C189 -> C7 -> C176 -> C11 -> C70 -> C59 -> C70 -> D
+  length    : 68.6 km (nearest-neighbour 74.8 km)
+  optimal (Held-Karp) = 68.6 km -> NN ratio 1.090, final ratio 1.000
+
+Trip 20: 9 parcels, 120/120 kg, value 394, van 8 departs at 8.41 h
+  parcels   : P007, P300, P137, P319, P313, P397, P254, P477, P478
+  stop order: D -> C50 -> C124 -> C178 -> C16 -> C91 -> C130 -> C137 -> C140 -> C110 -> D
+  road path : D -> C71 -> C42 -> C136 -> C170 -> C50 -> C170 -> C183 -> C97 -> C57 -> C172 -> C62 -> C119 -> C124 -> C119 -> C62 -> C172 -> C57 -> C97 -> C106 -> C14 -> C88 -> C178 -> C88 -> C14 -> C106 -> C97 -> C193 -> C64 -> C61 -> C167 -> C103 -> C86 -> C162 -> C16 -> C15 -> C91 -> C9 -> C130 -> C9 -> C123 -> C137 -> C100 -> C168 -> C118 -> C94 -> C46 -> C29 -> C127 -> C68 -> C188 -> C140 -> C188 -> C68 -> C127 -> C29 -> C46 -> C94 -> C118 -> C200 -> C51 -> C1 -> C110 -> C1 -> C51 -> C200 -> D
+  length    : 98.9 km (nearest-neighbour 108.8 km)
+  optimal (Held-Karp) = 98.9 km -> NN ratio 1.100, final ratio 1.000
+
+Trip 21: 9 parcels, 120/120 kg, value 388, van 10 departs at 8.49 h
+  parcels   : P219, P269, P173, P320, P133, P010, P198, P382, P250
+  stop order: D -> C111 -> C29 -> C200 -> C131 -> C143 -> C101 -> C160 -> C124 -> C166 -> D
+  road path : D -> C181 -> C63 -> C111 -> C90 -> C129 -> C118 -> C94 -> C46 -> C29 -> C46 -> C94 -> C118 -> C200 -> C9 -> C113 -> C185 -> C109 -> C131 -> C85 -> C83 -> C114 -> C143 -> C101 -> C52 -> C66 -> C156 -> C162 -> C86 -> C103 -> C167 -> C61 -> C64 -> C193 -> C97 -> C57 -> C172 -> C62 -> C119 -> C160 -> C124 -> C119 -> C62 -> C172 -> C57 -> C97 -> C183 -> C166 -> C183 -> C71 -> D
+  length    : 69.9 km (nearest-neighbour 82.2 km)
+  optimal (Held-Karp) = 69.9 km -> NN ratio 1.176, final ratio 1.000
+
+Trip 22: 9 parcels, 120/120 kg, value 378, van 6 departs at 8.60 h
+  parcels   : P422, P150, P187, P052, P171, P025, P357, P197, P311
+  stop order: D -> C179 -> C136 -> C28 -> C96 -> C156 -> C100 -> C118 -> C26 -> C126 -> D
+  road path : D -> C179 -> D -> C71 -> C42 -> C136 -> C42 -> C71 -> C184 -> C142 -> C194 -> C82 -> C48 -> C28 -> C37 -> C193 -> C97 -> C106 -> C96 -> C106 -> C97 -> C193 -> C64 -> C61 -> C167 -> C103 -> C86 -> C162 -> C156 -> C162 -> C9 -> C123 -> C137 -> C100 -> C168 -> C118 -> C200 -> C51 -> C1 -> C26 -> C1 -> C51 -> C200 -> D -> C70 -> C126 -> C70 -> D
+  length    : 76.3 km (nearest-neighbour 89.4 km)
+  optimal (Held-Karp) = 76.3 km -> NN ratio 1.172, final ratio 1.000
+
+Trip 23: 8 parcels, 120/120 kg, value 370, van 9 departs at 8.79 h
+  parcels   : P340, P442, P274, P333, P500, P190, P159, P490
+  stop order: D -> C136 -> C193 -> C121 -> C59 -> C176 -> C147 -> C72 -> D
+  road path : D -> C71 -> C42 -> C136 -> C170 -> C183 -> C97 -> C193 -> C98 -> C82 -> C194 -> C142 -> C184 -> C71 -> C12 -> C32 -> C125 -> C76 -> C121 -> C76 -> C125 -> C32 -> C12 -> C71 -> D -> C70 -> C59 -> C70 -> C11 -> C176 -> C180 -> C135 -> C147 -> C135 -> C133 -> C198 -> C72 -> C198 -> C133 -> C70 -> D
+  length    : 75.7 km (nearest-neighbour 75.7 km)
+  optimal (Held-Karp) = 74.4 km -> NN ratio 1.017, final ratio 1.017
+
+Trip 24: 9 parcels, 120/120 kg, value 362, van 4 departs at 9.08 h
+  parcels   : P059, P027, P413, P314, P266, P222, P028, P058, P094
+  stop order: D -> C169 -> C87 -> C131 -> C138 -> C80 -> C107 -> C14 -> C170 -> C125 -> D
+  road path : D -> C200 -> C51 -> C177 -> C58 -> C169 -> C58 -> C105 -> C141 -> C31 -> C40 -> C24 -> C87 -> C171 -> C109 -> C131 -> C85 -> C83 -> C148 -> C4 -> C138 -> C162 -> C80 -> C162 -> C86 -> C107 -> C103 -> C167 -> C61 -> C64 -> C193 -> C97 -> C106 -> C14 -> C106 -> C97 -> C183 -> C170 -> C136 -> C42 -> C71 -> C12 -> C32 -> C125 -> C32 -> C12 -> C71 -> D
+  length    : 72.6 km (nearest-neighbour 94.0 km)
+  optimal (Held-Karp) = 72.6 km -> NN ratio 1.295, final ratio 1.000
+
+Trip 25: 8 parcels, 120/120 kg, value 348, van 7 departs at 9.33 h
+  parcels   : P034, P264, P032, P380, P358, P136, P154, P225
+  stop order: D -> C69 -> C115 -> C117 -> C184 -> C13 -> C192 -> C87 -> C93 -> D
+  road path : D -> C71 -> C12 -> C32 -> C69 -> C32 -> C12 -> C55 -> C115 -> C55 -> C12 -> C71 -> C117 -> C71 -> C184 -> C155 -> C13 -> C134 -> C98 -> C193 -> C64 -> C61 -> C167 -> C103 -> C107 -> C192 -> C107 -> C86 -> C162 -> C138 -> C4 -> C148 -> C83 -> C85 -> C109 -> C171 -> C87 -> C24 -> C93 -> C24 -> C54 -> C145 -> C113 -> C9 -> C200 -> D
+  length    : 57.6 km (nearest-neighbour 62.8 km)
+  optimal (Held-Karp) = 57.6 km -> NN ratio 1.090, final ratio 1.000
+
+Trip 26: 7 parcels, 120/120 kg, value 338, van 3 departs at 10.09 h
+  parcels   : P384, P251, P079, P280, P015, P060, P347
+  stop order: D -> C63 -> C9 -> C162 -> C107 -> C153 -> C54 -> C99 -> D
+  road path : D -> C181 -> C63 -> C111 -> C90 -> C129 -> C118 -> C200 -> C9 -> C162 -> C86 -> C107 -> C103 -> C167 -> C61 -> C64 -> C193 -> C97 -> C57 -> C150 -> C153 -> C150 -> C57 -> C97 -> C193 -> C64 -> C61 -> C167 -> C103 -> C86 -> C162 -> C138 -> C4 -> C148 -> C83 -> C113 -> C145 -> C54 -> C145 -> C113 -> C9 -> C200 -> D -> C70 -> C133 -> C99 -> C133 -> C70 -> D
+  length    : 75.4 km (nearest-neighbour 75.4 km)
+  optimal (Held-Karp) = 73.8 km -> NN ratio 1.022, final ratio 1.022
+
+Trip 27: 8 parcels, 120/120 kg, value 330, van 5 departs at 10.40 h
+  parcels   : P194, P304, P253, P323, P152, P020, P309, P130
+  stop order: D -> C84 -> C131 -> C60 -> C48 -> C3 -> C198 -> C147 -> C127 -> D
+  road path : D -> C200 -> C9 -> C130 -> C149 -> C84 -> C149 -> C4 -> C148 -> C83 -> C85 -> C131 -> C85 -> C83 -> C148 -> C4 -> C138 -> C162 -> C86 -> C103 -> C167 -> C61 -> C64 -> C193 -> C97 -> C57 -> C44 -> C60 -> C44 -> C57 -> C97 -> C193 -> C37 -> C28 -> C48 -> C82 -> C194 -> C112 -> C3 -> C112 -> C142 -> C184 -> C71 -> D -> C70 -> C133 -> C198 -> C133 -> C135 -> C147 -> C135 -> C159 -> C127 -> C29 -> C46 -> C94 -> C118 -> C200 -> D
+  length    : 81.9 km (nearest-neighbour 85.2 km)
+  optimal (Held-Karp) = 77.7 km -> NN ratio 1.097, final ratio 1.054
+
+Trip 28: 9 parcels, 120/120 kg, value 318, van 1 departs at 11.02 h
+  parcels   : P326, P107, P496, P364, P295, P074, P170, P350, P353
+  stop order: D -> C91 -> C16 -> C162 -> C141 -> C110 -> C147 -> C135 -> C94 -> C108 -> D
+  road path : D -> C200 -> C9 -> C91 -> C15 -> C16 -> C162 -> C138 -> C149 -> C84 -> C19 -> C163 -> C105 -> C141 -> C105 -> C58 -> C177 -> C51 -> C1 -> C110 -> C1 -> C51 -> C200 -> C118 -> C94 -> C46 -> C29 -> C159 -> C135 -> C147 -> C135 -> C159 -> C29 -> C46 -> C94 -> C118 -> C200 -> D -> C71 -> C117 -> C108 -> C117 -> C71 -> D
+  length    : 61.6 km (nearest-neighbour 66.4 km)
+  optimal (Held-Karp) = 61.6 km -> NN ratio 1.078, final ratio 1.000
+
+Trip 29: 7 parcels, 120/120 kg, value 308, van 2 departs at 11.38 h
+  parcels   : P308, P405, P121, P399, P045, P245, P499
+  stop order: D -> C129 -> C51 -> C105 -> C4 -> C144 -> C9 -> C76 -> D
+  road path : D -> C200 -> C118 -> C129 -> C118 -> C200 -> C51 -> C177 -> C58 -> C105 -> C163 -> C19 -> C84 -> C149 -> C4 -> C138 -> C162 -> C86 -> C144 -> C86 -> C162 -> C9 -> C200 -> D -> C71 -> C12 -> C32 -> C125 -> C76 -> C125 -> C32 -> C12 -> C71 -> D
+  length    : 61.4 km (nearest-neighbour 65.0 km)
+  optimal (Held-Karp) = 61.4 km -> NN ratio 1.059, final ratio 1.000
+
+Trip 30: 7 parcels, 120/120 kg, value 300, van 10 departs at 11.97 h
+  parcels   : P356, P486, P291, P360, P115, P144, P026
+  stop order: D -> C67 -> C94 -> C160 -> C98 -> C128 -> C33 -> D
+  road path : D -> C181 -> C63 -> C67 -> C111 -> C90 -> C129 -> C118 -> C94 -> C118 -> C200 -> C9 -> C162 -> C86 -> C103 -> C167 -> C61 -> C64 -> C193 -> C97 -> C57 -> C172 -> C62 -> C119 -> C160 -> C119 -> C62 -> C172 -> C57 -> C97 -> C193 -> C98 -> C82 -> C194 -> C142 -> C184 -> C71 -> C12 -> C32 -> C125 -> C76 -> C128 -> C33 -> C128 -> C76 -> C125 -> C32 -> C12 -> C71 -> D
+  length    : 69.5 km (nearest-neighbour 72.1 km)
+  optimal (Held-Karp) = 69.5 km -> NN ratio 1.037, final ratio 1.000
+
+Trip 31: 10 parcels, 120/120 kg, value 294, van 9 departs at 12.27 h
+  parcels   : P349, P165, P385, P114, P279, P294, P097, P440, P069, P129
+  stop order: D -> C67 -> C111 -> C23 -> C58 -> C113 -> C88 -> C81 -> C65 -> C198 -> C126 -> D
+  road path : D -> C181 -> C63 -> C67 -> C111 -> C90 -> C129 -> C118 -> C200 -> C51 -> C1 -> C110 -> C23 -> C110 -> C1 -> C51 -> C177 -> C58 -> C105 -> C141 -> C31 -> C113 -> C83 -> C148 -> C4 -> C138 -> C162 -> C86 -> C103 -> C167 -> C61 -> C64 -> C193 -> C97 -> C106 -> C14 -> C88 -> C14 -> C106 -> C97 -> C57 -> C150 -> C153 -> C81 -> C153 -> C150 -> C57 -> C97 -> C183 -> C71 -> C12 -> C32 -> C65 -> C32 -> C12 -> C71 -> D -> C70 -> C133 -> C198 -> C133 -> C70 -> C126 -> C70 -> D
+  length    : 109.5 km (nearest-neighbour 115.1 km)
+  optimal (Held-Karp) = 109.5 km -> NN ratio 1.051, final ratio 1.000
+
+Trip 32: 7 parcels, 120/120 kg, value 280, van 6 departs at 12.30 h
+  parcels   : P024, P174, P205, P119, P066, P053, P084
+  stop order: D -> C179 -> C27 -> C177 -> C160 -> C153 -> C112 -> C69 -> D
+  road path : D -> C179 -> D -> C200 -> C51 -> C27 -> C51 -> C177 -> C58 -> C43 -> C19 -> C84 -> C149 -> C138 -> C162 -> C86 -> C103 -> C167 -> C61 -> C64 -> C193 -> C97 -> C57 -> C172 -> C62 -> C119 -> C160 -> C119 -> C153 -> C150 -> C57 -> C97 -> C193 -> C98 -> C82 -> C194 -> C112 -> C142 -> C184 -> C71 -> C12 -> C32 -> C69 -> C32 -> C12 -> C71 -> D
+  length    : 66.8 km (nearest-neighbour 81.2 km)
+  optimal (Held-Karp) = 66.8 km -> NN ratio 1.216, final ratio 1.000
+
+Trip 33: 8 parcels, 120/120 kg, value 268, van 7 departs at 12.30 h
+  parcels   : P390, P030, P227, P475, P125, P432, P014, P479
+  stop order: D -> C22 -> C165 -> C51 -> C23 -> C81 -> C119 -> C57 -> C112 -> D
+  road path : D -> C200 -> C118 -> C94 -> C22 -> C46 -> C29 -> C127 -> C68 -> C165 -> C68 -> C127 -> C29 -> C46 -> C94 -> C118 -> C200 -> C51 -> C1 -> C110 -> C23 -> C110 -> C1 -> C51 -> C200 -> C9 -> C162 -> C86 -> C103 -> C167 -> C61 -> C64 -> C193 -> C97 -> C57 -> C150 -> C153 -> C81 -> C153 -> C119 -> C62 -> C172 -> C57 -> C97 -> C193 -> C98 -> C82 -> C194 -> C112 -> C142 -> C184 -> C71 -> D
+  length    : 77.5 km (nearest-neighbour 80.1 km)
+  optimal (Held-Karp) = 77.5 km -> NN ratio 1.034, final ratio 1.000
+
+Trip 34: 7 parcels, 120/120 kg, value 254, van 4 departs at 12.65 h
+  parcels   : P004, P113, P281, P328, P202, P301, P348
+  stop order: D -> C118 -> C91 -> C138 -> C177 -> C70 -> C157 -> C69 -> D
+  road path : D -> C200 -> C118 -> C200 -> C9 -> C91 -> C9 -> C130 -> C149 -> C138 -> C149 -> C84 -> C19 -> C43 -> C58 -> C177 -> C51 -> C200 -> D -> C70 -> C126 -> C157 -> C126 -> C70 -> D -> C71 -> C12 -> C32 -> C69 -> C32 -> C12 -> C71 -> D
+  length    : 59.5 km (nearest-neighbour 59.5 km)
+  optimal (Held-Karp) = 59.5 km -> NN ratio 1.000, final ratio 1.000
+
+Trip 35: 7 parcels, 120/120 kg, value 240, van 8 departs at 12.86 h
+  parcels   : P409, P140, P239, P359, P234, P166, P315
+  stop order: D -> C94 -> C164 -> C193 -> C73 -> C108 -> C65 -> C53 -> D
+  road path : D -> C200 -> C118 -> C94 -> C118 -> C200 -> C51 -> C164 -> C51 -> C200 -> C9 -> C162 -> C86 -> C103 -> C167 -> C61 -> C64 -> C193 -> C97 -> C57 -> C150 -> C153 -> C73 -> C153 -> C150 -> C57 -> C97 -> C183 -> C108 -> C117 -> C71 -> C12 -> C32 -> C65 -> C32 -> C12 -> C55 -> C53 -> C55 -> C12 -> C71 -> D
+  length    : 68.1 km (nearest-neighbour 73.3 km)
+  optimal (Held-Karp) = 68.1 km -> NN ratio 1.076, final ratio 1.000
+
+Trip 36: 8 parcels, 120/120 kg, value 234, van 3 departs at 13.55 h
+  parcels   : P431, P469, P324, P483, P471, P072, P161, P460
+  stop order: D -> C184 -> C99 -> C147 -> C94 -> C52 -> C110 -> C27 -> C63 -> D
+  road path : D -> C71 -> C184 -> C71 -> D -> C70 -> C133 -> C99 -> C133 -> C135 -> C147 -> C135 -> C159 -> C29 -> C46 -> C94 -> C118 -> C200 -> C9 -> C162 -> C156 -> C66 -> C52 -> C66 -> C156 -> C162 -> C9 -> C200 -> C51 -> C1 -> C110 -> C1 -> C146 -> C27 -> C51 -> C200 -> C118 -> C129 -> C90 -> C111 -> C63 -> C181 -> D
+  length    : 73.2 km (nearest-neighbour 76.2 km)
+  optimal (Held-Karp) = 73.2 km -> NN ratio 1.041, final ratio 1.000
+
+Trip 37: 8 parcels, 120/120 kg, value 226, van 5 departs at 14.18 h
+  parcels   : P306, P426, P472, P142, P417, P284, P135, P078
+  stop order: D -> C190 -> C13 -> C62 -> C66 -> C83 -> C200 -> C122 -> C186 -> D
+  road path : D -> C71 -> C12 -> C190 -> C12 -> C71 -> C184 -> C155 -> C13 -> C134 -> C98 -> C193 -> C97 -> C57 -> C172 -> C62 -> C172 -> C57 -> C97 -> C193 -> C64 -> C61 -> C167 -> C103 -> C86 -> C162 -> C156 -> C66 -> C52 -> C143 -> C114 -> C83 -> C148 -> C4 -> C149 -> C130 -> C9 -> C200 -> C118 -> C94 -> C46 -> C29 -> C127 -> C68 -> C188 -> C140 -> C122 -> C158 -> C189 -> C180 -> C135 -> C133 -> C99 -> C17 -> C186 -> C17 -> C99 -> C133 -> C70 -> D
+  length    : 82.4 km (nearest-neighbour 94.6 km)
+  optimal (Held-Karp) = 82.4 km -> NN ratio 1.148, final ratio 1.000
+
+Trip 38: 7 parcels, 120/120 kg, value 212, van 1 departs at 14.22 h
+  parcels   : P453, P111, P098, P172, P036, P362, P124
+  stop order: D -> C157 -> C11 -> C135 -> C110 -> C154 -> C87 -> C76 -> D
+  road path : D -> C70 -> C126 -> C157 -> C11 -> C176 -> C180 -> C135 -> C159 -> C29 -> C46 -> C94 -> C118 -> C200 -> C51 -> C1 -> C110 -> C154 -> C110 -> C1 -> C51 -> C177 -> C58 -> C105 -> C141 -> C31 -> C40 -> C24 -> C87 -> C171 -> C113 -> C9 -> C200 -> D -> C71 -> C12 -> C32 -> C125 -> C76 -> C125 -> C32 -> C12 -> C71 -> D
+  length    : 74.5 km (nearest-neighbour 74.5 km)
+  optimal (Held-Karp) = 74.5 km -> NN ratio 1.000, final ratio 1.000
+
+Trip 39: 7 parcels, 120/120 kg, value 202, van 2 departs at 14.38 h
+  parcels   : P238, P148, P267, P458, P249, P398, P056
+  stop order: D -> C196 -> C129 -> C2 -> C109 -> C105 -> C164 -> C112 -> D
+  road path : D -> C181 -> C196 -> C181 -> C90 -> C129 -> C118 -> C200 -> C9 -> C91 -> C15 -> C2 -> C15 -> C162 -> C138 -> C4 -> C148 -> C83 -> C85 -> C109 -> C185 -> C113 -> C31 -> C141 -> C105 -> C58 -> C177 -> C51 -> C164 -> C51 -> C200 -> D -> C71 -> C184 -> C142 -> C112 -> C142 -> C184 -> C71 -> D
+  length    : 50.7 km (nearest-neighbour 50.7 km)
+  optimal (Held-Karp) = 50.7 km -> NN ratio 1.000, final ratio 1.000
+
+Trip 40: 7 parcels, 120/120 kg, value 194, van 10 departs at 15.14 h
+  parcels   : P480, P488, P484, P193, P334, P441, P337
+  stop order: D -> C22 -> C159 -> C59 -> C195 -> C14 -> C41 -> C93 -> D
+  road path : D -> C200 -> C118 -> C94 -> C22 -> C46 -> C29 -> C159 -> C135 -> C133 -> C70 -> C59 -> C70 -> D -> C71 -> C12 -> C55 -> C195 -> C55 -> C12 -> C71 -> C183 -> C97 -> C106 -> C14 -> C106 -> C97 -> C57 -> C150 -> C153 -> C41 -> C153 -> C150 -> C57 -> C97 -> C193 -> C64 -> C61 -> C167 -> C103 -> C86 -> C162 -> C138 -> C4 -> C148 -> C83 -> C85 -> C109 -> C171 -> C87 -> C24 -> C93 -> C24 -> C54 -> C145 -> C113 -> C9 -> C200 -> D
+  length    : 97.0 km (nearest-neighbour 97.0 km)
+  optimal (Held-Karp) = 92.8 km -> NN ratio 1.045, final ratio 1.045
+
+Trip 41: 6 parcels, 118/120 kg, value 186, van 6 departs at 15.47 h
+  parcels   : P077, P316, P408, P329, P401, P067
+  stop order: D -> C100 -> C105 -> C192 -> C36 -> C28 -> C76 -> D
+  road path : D -> C200 -> C168 -> C100 -> C137 -> C123 -> C9 -> C130 -> C149 -> C84 -> C19 -> C163 -> C105 -> C163 -> C19 -> C84 -> C149 -> C138 -> C162 -> C86 -> C107 -> C192 -> C107 -> C103 -> C167 -> C61 -> C36 -> C64 -> C193 -> C37 -> C28 -> C48 -> C82 -> C194 -> C142 -> C184 -> C71 -> C12 -> C32 -> C125 -> C76 -> C125 -> C32 -> C12 -> C71 -> D
+  length    : 56.3 km (nearest-neighbour 56.3 km)
+  optimal (Held-Karp) = 56.3 km -> NN ratio 1.000, final ratio 1.000
+
+Trip 42: 7 parcels, 119/120 kg, value 162, van 4 departs at 15.58 h
+  parcels   : P368, P108, P075, P330, P455, P155, P235
+  stop order: D -> C59 -> C58 -> C83 -> C148 -> C103 -> C92 -> C125 -> D
+  road path : D -> C70 -> C59 -> C70 -> D -> C200 -> C51 -> C177 -> C58 -> C105 -> C141 -> C31 -> C113 -> C83 -> C148 -> C4 -> C138 -> C162 -> C86 -> C103 -> C167 -> C61 -> C64 -> C193 -> C37 -> C92 -> C28 -> C48 -> C82 -> C194 -> C142 -> C184 -> C71 -> C12 -> C32 -> C125 -> C32 -> C12 -> C71 -> D
+  length    : 66.2 km (nearest-neighbour 68.4 km)
+  optimal (Held-Karp) = 66.2 km -> NN ratio 1.033, final ratio 1.000
+
+Trip 43: 6 parcels, 118/120 kg, value 140, van 7 departs at 15.93 h
+  parcels   : P005, P177, P214, P354, P163, P464
+  stop order: D -> C194 -> C170 -> C17 -> C132 -> C169 -> D
+  road path : D -> C71 -> C184 -> C142 -> C194 -> C112 -> C3 -> C183 -> C170 -> C136 -> C42 -> C71 -> D -> C70 -> C133 -> C99 -> C17 -> C99 -> C133 -> C135 -> C132 -> C135 -> C159 -> C29 -> C46 -> C94 -> C118 -> C200 -> C51 -> C177 -> C58 -> C169 -> C58 -> C177 -> C51 -> C200 -> D
+  length    : 62.6 km (nearest-neighbour 62.6 km)
+  optimal (Held-Karp) = 62.6 km -> NN ratio 1.000, final ratio 1.000
+
+Trip 44: 7 parcels, 110/120 kg, value 100, van 8 departs at 16.08 h
+  parcels   : P361, P493, P428, P410, P303, P224, P022
+  stop order: D -> C25 -> C112 -> C88 -> C52 -> C156 -> C9 -> C135 -> D
+  road path : D -> C71 -> C12 -> C32 -> C65 -> C25 -> C65 -> C32 -> C12 -> C71 -> C184 -> C142 -> C112 -> C194 -> C82 -> C98 -> C193 -> C97 -> C106 -> C14 -> C88 -> C14 -> C106 -> C97 -> C193 -> C64 -> C61 -> C167 -> C103 -> C86 -> C162 -> C156 -> C66 -> C52 -> C66 -> C156 -> C162 -> C9 -> C200 -> C118 -> C94 -> C46 -> C29 -> C159 -> C135 -> C159 -> C29 -> C46 -> C94 -> C118 -> C200 -> D
+  length    : 71.9 km (nearest-neighbour 86.6 km)
+  optimal (Held-Karp) = 71.9 km -> NN ratio 1.204, final ratio 1.000
+
+Trip 45: 2 parcels, 38/120 kg, value 20, van 2 departs at 17.02 h
+  parcels   : P126, P265
+  stop order: D -> C166 -> C178 -> D
+  road path : D -> C71 -> C183 -> C166 -> C183 -> C97 -> C106 -> C14 -> C88 -> C178 -> C88 -> C14 -> C106 -> C97 -> C183 -> C71 -> D
+  length    : 41.8 km (nearest-neighbour 41.8 km)
+  optimal (Held-Karp) = 41.8 km -> NN ratio 1.000, final ratio 1.000
+
+==============================================================================
+ SUMMARY
+==============================================================================
+Trips: 45   total distance: 3639.3 km
+Delivered: 500/500   late: 236   too heavy for van: 0
+Late parcels: P268, P289, P243, P151, P430, P211, P226, P016, P099, P492, P230, P087, P293, P128, P162, P299, P489, P228, P386, P167 ...
+
+Runtime of major steps (ms):
+  sorting        0.988 ms  (  0.7%)
+  knapsack      88.741 ms  ( 65.2%)
+  dijkstra      42.153 ms  ( 31.0%)
+  nn_tsp         1.312 ms  (  1.0%)
+  two_opt        2.924 ms  (  2.1%)

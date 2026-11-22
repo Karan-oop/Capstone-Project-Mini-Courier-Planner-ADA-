@@ -1,0 +1,56 @@
+Sorting ...
+  n=100         0.27       0.17       0.18       0.18       0.03
+  n=500         7.60       1.67       1.48       1.20       0.16
+  n=1000       32.86       2.35       4.04       2.49       0.39
+  n=2000      125.63      14.43       8.94      20.13       2.56
+  n=5000     4962.25     103.50      46.27      78.25       7.41
+  n=10000      skip       99.95     169.98     260.68      44.18
+  n=20000      skip      234.85     476.31     537.14      52.15
+  -> results/chart_sorting.png
+Knapsack ...
+  n=50    W=100        3.71 ms
+  n=100   W=100        8.13 ms
+  n=200   W=100       16.26 ms
+  n=400   W=100       11.22 ms
+  n=800   W=100       22.49 ms
+  n=1600  W=100       62.50 ms
+  n=200   W=50         6.64 ms
+  n=200   W=100       10.57 ms
+  n=200   W=200       11.84 ms
+  n=200   W=400       25.55 ms
+  n=200   W=800       59.83 ms
+  -> results/chart_knapsack.png
+Dijkstra ...
+  V=101   E=162        0.27 ms
+  V=251   E=400        0.85 ms
+  V=501   E=805        1.53 ms
+  V=1001  E=1616       3.34 ms
+  V=2001  E=3281       8.16 ms
+  V=3001  E=4970      12.98 ms
+  -> results/chart_dijkstra.png
+TSP quality and runtime ...
+  k=3    NN 0.022 ms  2opt 0.013 ms  HK 0.1 ms  NN/opt 1.014  2opt/opt 1.000
+  k=4    NN 0.023 ms  2opt 0.017 ms  HK 0.1 ms  NN/opt 1.033  2opt/opt 1.000
+  k=5    NN 0.063 ms  2opt 0.062 ms  HK 0.7 ms  NN/opt 1.052  2opt/opt 1.000
+  k=6    NN 0.075 ms  2opt 0.079 ms  HK 1.7 ms  NN/opt 1.038  2opt/opt 1.002
+  k=7    NN 0.043 ms  2opt 0.067 ms  HK 2.4 ms  NN/opt 1.063  2opt/opt 1.012
+  k=8    NN 0.097 ms  2opt 0.132 ms  HK 9.7 ms  NN/opt 1.063  2opt/opt 1.003
+  k=9    NN 0.091 ms  2opt 1.316 ms  HK 21.8 ms  NN/opt 1.097  2opt/opt 1.009
+  k=10   NN 0.092 ms  2opt 0.401 ms  HK 62.5 ms  NN/opt 1.084  2opt/opt 1.005
+  k=11   NN 0.111 ms  2opt 0.233 ms  HK 130.5 ms  NN/opt 1.088  2opt/opt 1.004
+  k=20   NN 0.202 ms  2opt 0.582 ms  HK -  NN/opt -  2opt/opt -
+  k=40   NN 0.583 ms  2opt 3.096 ms  HK -  NN/opt -  2opt/opt -
+  k=80   NN 2.349 ms  2opt 14.090 ms  HK -  NN/opt -  2opt/opt -
+  -> results/chart_tsp_quality.png
+  -> results/chart_tsp_runtime.png
+End-to-end pipeline ...
+  small                      trips=3   km=   101.0 late=0    sorting=0.05 knapsack=0.28 dijkstra=0.30 nn_tsp=0.06 two_opt=0.07
+  medium                     trips=12  km=   513.7 late=27   sorting=0.29 knapsack=4.93 dijkstra=3.22 nn_tsp=0.32 two_opt=0.32
+  large                      trips=45  km=  3639.3 late=453  sorting=3.20 knapsack=249.69 dijkstra=120.49 nn_tsp=3.84 two_opt=10.14
+  large, no path cache       trips=45  km=  3639.3 late=453  sorting=2.98 knapsack=281.65 dijkstra=361.26 nn_tsp=4.12 two_opt=9.87
+  medium, 3 vans             trips=12  km=   513.7 late=13   sorting=0.29 knapsack=4.85 dijkstra=3.02 nn_tsp=0.29 two_opt=0.31
+  medium, 3 vans, window 1.5 trips=12  km=   560.4 late=5    sorting=0.17 knapsack=0.96 dijkstra=1.72 nn_tsp=0.18 two_opt=0.16
+  large, 10 vans             trips=45  km=  3639.3 late=236  sorting=2.97 knapsack=326.73 dijkstra=137.02 nn_tsp=3.90 two_opt=10.51
+  large, 10 vans, window 1.5 trips=47  km=  3896.6 late=310  sorting=2.89 knapsack=28.07 dijkstra=120.99 nn_tsp=2.98 two_opt=6.93
+  large, 10 vans, no 2-opt   trips=45  km=  4000.1 late=239  sorting=2.93 knapsack=262.10 dijkstra=119.20 nn_tsp=3.56 two_opt=0.03
+  -> results/chart_pipeline_steps.png
