@@ -1,9 +1,9 @@
 # Mini-Courier Planner
 
 **Capstone Assignment: Design & Analysis of Algorithms (ETCCDA302)**
-K.R. Mangalam University, B.Tech CSE
+K.R. Mangalam University, BCA (Ai&Ds)
 
-**Student:** _your name_ · **Roll no.:** _your roll number_ · **Faculty:** Dr. Shweta Agarwal
+**Student:** _Karan Chandra Kothari_ · **Roll no.:** _2501060019_ · **Faculty:** Ruchi Sharma Mam
 
 You give it a list of parcels and a city road map. It produces an ordered delivery route and an
 optimized packing plan. Four algorithm families work together:
