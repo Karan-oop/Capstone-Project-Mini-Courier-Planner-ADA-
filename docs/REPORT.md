@@ -1,6 +1,6 @@
 # Mini-Courier Planner — Final Report
 
-Course: Design & Analysis of Algorithms (ETCCDA302). This report covers Phases 2–5.
+Course: Analysis & Design of Algorithms (ETCCAD301). This report covers Phases 2–5.
 Phase 1 (problem design) is in [`DESIGN.md`](DESIGN.md).
 
 All numbers below come from the files in [`results/`](../results). You can reproduce them
