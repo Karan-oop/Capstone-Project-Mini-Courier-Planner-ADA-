@@ -1,6 +1,6 @@
 # Mini-Courier Planner
 
-**Capstone Assignment: Design & Analysis of Algorithms (ETCCDA302)**
+**Capstone Assignment: Analysis & Design of Algorithms (ETCCAD301)**
 K.R. Mangalam University, BCA (Ai&Ds)
 
 **Student:** _Karan Chandra Kothari_ · **Roll no.:** _2501060019_ · **Faculty:** Ruchi Sharma Mam
